@@ -238,6 +238,8 @@ local package_ids = {
   "BattleNetwork5.TileStates.Lava",
   "dev.konstinople.library.shield",
   "BattleNetwork4.TileStates.Dark",
+
+  "BattleNetwork3.Enemy.Spikey",
 }
 
 ModDownloader.maintain(package_ids)
