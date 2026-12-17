@@ -1,0 +1,6 @@
+[packages]
+tag_blacklist = ["OFFLINE_ONLY"]
+
+[augments]
+blocks_enabled = false
+drives_enabled = false

@@ -26,6 +26,11 @@ local MODE_ENCOUNTERS = {
   ["Rogue"] = "/server/assets/downloaded_mods/dev.konstinople.encounter.rogue.zip",
 }
 
+local DEFAULT_RESTRICTIONS = "/server/assets/restrictions/default.toml"
+local MODE_RESTRICTIONS = {
+  ["Rogue"] = "/server/assets/restrictions/no_augments.toml",
+}
+
 local TFC_CHAIN_LIMIT_OPTIONS = {
   "None",
   "1/Plyr",
@@ -202,6 +207,13 @@ local function tie_console(arena, arena_object_id, console_object_id)
     arena.pve = not PVP_MODES[mode]
     arena:set_encounter_package(MODE_ENCOUNTERS[mode])
 
+    -- update restrictions
+    local restrictions_file = MODE_RESTRICTIONS[mode] or DEFAULT_RESTRICTIONS
+    for _, player_id in ipairs(Net.list_players(arena.area_id)) do
+      Net.set_player_restrictions(player_id, restrictions_file)
+    end
+
+    -- update reward system
     local reward_min_turns = 1
 
     if arena.pve then
@@ -306,10 +318,40 @@ local function tie_console(arena, arena_object_id, console_object_id)
     end)
   end
 
+  local in_area_map = {}
+
+  for _, player_id in ipairs(Net.list_players(arena.area_id)) do
+    in_area_map[player_id] = true
+  end
+
+  local transfer_listener = function(event)
+    local player_id = event.player_id
+    local new_area = Net.get_actor_area(player_id)
+
+    local in_area = new_area == arena.area_id
+
+    if in_area_map[player_id] == in_area then
+      return
+    end
+
+    in_area_map[player_id] = in_area
+
+    -- update restrictions
+    local restrictions_file = DEFAULT_RESTRICTIONS
+
+    if in_area then
+      restrictions_file = MODE_RESTRICTIONS[custom_config.mode] or restrictions_file
+    end
+
+    Net.set_player_restrictions(player_id, restrictions_file)
+  end
+
   Net:on("object_interaction", interaction_listener)
+  Net:on("player_area_transfer", transfer_listener)
 
   arena_events:on("destroyed", function()
     Net:remove_listener("object_interaction", interaction_listener)
+    Net:remove_listener("player_area_transfer", transfer_listener)
   end)
 end
 
