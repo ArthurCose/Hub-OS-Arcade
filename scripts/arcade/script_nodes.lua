@@ -43,6 +43,31 @@ scripts:instancer():events():on("area_removed", function(event)
   end
 end)
 
+local secret_codes = {
+  ["da'at"] = "da'at",
+  tokyo = "da'at",
+  ["tokyo tower"] = "da'at",
+  nahobino = "da'at",
+  smt = "da'at",
+  ["smt v"] = "da'at",
+  ["shin megami"] = "da'at",
+  aogami = "da'at",
+  organic = "da'at",
+  k3 = "da'at",
+}
+
+---@param code string
+local function resolve_encoded_area_id(code)
+  code = code:lower()
+
+  local slash_index = code:find("/")
+
+  if slash_index then
+    code = code:sub(1, slash_index - 1)
+  end
+
+  return secret_codes[code]
+end
 
 scripts:implement_node("coded instance", function(context, object)
   if context.player_ids then
@@ -65,9 +90,14 @@ scripts:implement_node("coded instance", function(context, object)
     local instanced_area_id = code_to_area[code]
 
     if not instanced_area_id then
+      -- create new instance
+      local base_area_id =
+          resolve_encoded_area_id(code) or
+          object.custom_properties.Area
+
       local instancer = scripts:instancer()
       local instance_id = instancer:create_instance({ auto_remove = true })
-      instanced_area_id = instancer:clone_area_to_instance(instance_id, object.custom_properties.Area) --[[@as string]]
+      instanced_area_id = instancer:clone_area_to_instance(instance_id, base_area_id) --[[@as string]]
       code_to_area[code] = instanced_area_id
       area_to_code[instanced_area_id] = code
     end

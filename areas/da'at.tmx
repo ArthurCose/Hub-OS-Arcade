@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="isometric" renderorder="right-down" compressionlevel="0" width="16" height="14" tilewidth="64" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="89">
+ <properties>
+  <property name="Background Animation" value="/server/assets/secret/da'at/background.animation"/>
+  <property name="Background Texture" value="/server/assets/secret/da'at/background.png"/>
+  <property name="Music" value="/server/assets/secret/da'at/music.ogg"/>
+  <property name="Name" value="Tokyo Tower"/>
+ </properties>
+ <tileset firstgid="1" source="../assets/tiles/battle_arena.tsx"/>
+ <tileset firstgid="10" source="../assets/tiles/green_platform.tsx"/>
+ <tileset firstgid="34" source="../assets/tiles/connector.tsx"/>
+ <tileset firstgid="40" source="../assets/tiles/console.tsx"/>
+ <tileset firstgid="41" source="../assets/secret/da'at/trees.tsx"/>
+ <tileset firstgid="56" source="../assets/secret/da'at/tokyo_tower.tsx"/>
+ <tileset firstgid="57" source="../assets/secret/da'at/rubble.tsx"/>
+ <tileset firstgid="58" source="../assets/secret/da'at/sand_trims.tsx"/>
+ <tileset firstgid="70" source="../assets/secret/da'at/sand.tsx"/>
+ <layer id="3" name="Layer 0" width="16" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,60,65,0,0,0,60,60,65,0,0,0,0,0,0,0,
+59,70,64,0,0,67,74,73,61,60,60,65,0,0,0,0,
+62,63,0,0,67,70,70,70,70,70,73,61,0,0,0,0,
+0,0,0,59,70,70,70,1,2,3,70,73,64,0,0,0,
+0,0,0,59,70,70,70,7,8,9,70,70,64,0,0,0,
+0,0,0,59,72,70,70,70,70,70,70,70,61,60,65,0,
+0,0,0,62,58,70,70,70,70,70,70,70,70,73,64,0,
+0,0,0,0,59,70,70,70,70,70,70,70,70,70,64,0,
+0,0,0,0,59,70,70,70,70,70,70,70,70,75,64,0,
+0,0,0,0,59,72,70,70,70,70,68,63,63,63,0,0,
+0,0,0,0,62,63,58,70,70,70,64,0,0,0,60,65,
+0,0,0,0,0,0,59,72,70,75,64,0,0,59,70,64,
+0,0,0,0,0,0,62,63,63,63,0,0,0,62,63,0
+</data>
+ </layer>
+ <objectgroup id="4" name="Object Layer 0">
+  <object id="64" name="Arena" x="224" y="128" width="96" height="64">
+   <properties>
+    <property name="Console" type="object" value="72"/>
+    <property name="Encounter" value="/server/mods/randomized"/>
+    <property name="Launch Direction" value="Down"/>
+    <property name="Launch Distance" type="float" value="1.5"/>
+    <property name="Launch Elevation" type="float" value="0"/>
+   </properties>
+  </object>
+  <object id="68" name="Spawn" x="272" y="368">
+   <properties>
+    <property name="Direction" value="Up Right"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="69" type="Script Entry: Collision" x="224" y="384" width="98" height="33">
+   <properties>
+    <property name="On Enter" type="object" value="71"/>
+   </properties>
+  </object>
+  <object id="70" type="Script Node: Transfer To Area" x="273" y="464">
+   <properties>
+    <property name="Area" value="default"/>
+    <property name="Target" type="int" value="211"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="71" type="Script Node: Area Transition" x="273" y="440">
+   <properties>
+    <property name="Area" value="default"/>
+    <property name="Fade" type="color" value="#ff000000"/>
+    <property name="Next" type="object" value="70"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="72" gid="40" x="200" y="216" width="36" height="36">
+   <properties>
+    <property name="Experimental" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="74" gid="46" x="168" y="184" width="37" height="70"/>
+  <object id="75" gid="46" x="160" y="200" width="37" height="70"/>
+  <object id="76" gid="46" x="176" y="200" width="37" height="70"/>
+  <object id="77" gid="46" x="184" y="184" width="37" height="70"/>
+  <object id="78" gid="46" x="176" y="160" width="37" height="70"/>
+  <object id="80" gid="56" x="320" y="64" width="144" height="96"/>
+  <object id="81" gid="57" x="400" y="272" width="69" height="59"/>
+  <object id="82" gid="57" x="208" y="304" width="69" height="59"/>
+  <object id="83" gid="46" x="213" y="75" width="37" height="70"/>
+  <object id="84" gid="46" x="237" y="83" width="37" height="70"/>
+ </objectgroup>
+</map>
