@@ -1,5 +1,31 @@
 local CONSOLE_COLOR = { 15, 120, 39 }
 
+local MODES = {
+  "Custom",
+  "Bots",
+  "Tennis",
+  "MultiMan",
+  "Bug Rush",
+  "Defrost",
+  "Rogue",
+}
+
+local PVP_MODES = {
+  ["Custom"] = true,
+  ["Bug Rush"] = true,
+  ["Defrost"] = true,
+}
+
+local MODE_ENCOUNTERS = {
+  ["Custom"] = "/server/mods/randomized",
+  ["Bots"] = "/server/mods/bots",
+  ["Tennis"] = "/server/assets/downloaded_mods/dev.konstinople.encounter.Tennis.zip",
+  ["MultiMan"] = "/server/assets/downloaded_mods/dev.konstinople.encounter.final_destination_multiman.zip",
+  ["Bug Rush"] = "/server/mods/evil",
+  ["Defrost"] = "/server/mods/defrost",
+  ["Rogue"] = "/server/assets/downloaded_mods/dev.konstinople.encounter.rogue.zip",
+}
+
 local TFC_CHAIN_LIMIT_OPTIONS = {
   "None",
   "1/Plyr",
@@ -54,6 +80,16 @@ end
 
 ---@type Arcade._BattleConfigOptionProperties[]
 local config_options = {
+  {
+    id = "mode",
+    default = MODES[1],
+    constructor = function(value)
+      return "Mode", value
+    end,
+    on_select = function(_, prev_value, callback)
+      callback(pick_next(MODES, prev_value))
+    end
+  },
   {
     id = "tfc_limit",
     default = "None",
@@ -144,9 +180,12 @@ end
 
 ---@param arena BattleArena
 ---@param console_object_id number
-local function tie_console(arena, console_object_id)
+local function tie_console(arena, arena_object_id, console_object_id)
+  local experiments_enabled = Net.get_object_by_id(arena.area_id, console_object_id).custom_properties.Experimental
+
   local config_viewers = {}
   local custom_config = {}
+
   for _, option in ipairs(config_options) do
     custom_config[option.id] = option.default
   end
@@ -154,8 +193,32 @@ local function tie_console(arena, console_object_id)
   local arena_events = arena:events()
 
   arena_events:on("preparing_battle", function(event)
-    event.data.custom_config = custom_config
+    if custom_config.mode == "Custom" then
+      event.data.custom_config = custom_config
+    end
   end)
+
+  local function update_mode(mode)
+    arena.pve = not PVP_MODES[mode]
+    arena:set_encounter_package(MODE_ENCOUNTERS[mode])
+
+    local reward_min_turns = 1
+
+    if arena.pve then
+      -- simple bump, but this should be set to 3 for tennis
+      -- may make sense to centralize this at some point for consistent values
+      reward_min_turns = 2
+    end
+
+    Net.set_object_custom_property(
+      arena.area_id,
+      arena_object_id,
+      "Reward Min Turns",
+      tostring(reward_min_turns)
+    )
+  end
+
+  update_mode(custom_config.mode)
 
   local interaction_listener = function(interaction_event)
     local player_id = interaction_event.player_id
@@ -170,13 +233,21 @@ local function tie_console(arena, console_object_id)
     -- build and display a board
     Async.create_scope(function()
       ---@type Net.BoardPost[]
-      local posts = {}
+      local initial_posts = {}
 
-      for i, option in ipairs(config_options) do
-        posts[i] = create_post(custom_config, option.id)
+      if experiments_enabled then
+        initial_posts[#initial_posts + 1] = create_post(custom_config, "mode")
       end
 
-      local events = Net.open_board(player_id, "Battle Options", CONSOLE_COLOR, posts)
+      if custom_config.mode == MODES[1] then
+        for i = 2, #config_options do
+          local option = config_options[i]
+          local post = create_post(custom_config, option.id)
+          initial_posts[#initial_posts + 1] = post
+        end
+      end
+
+      local events = Net.open_board(player_id, "Battle Options", CONSOLE_COLOR, initial_posts)
       config_viewers[player_id] = true
 
       for post_event in Async.await(events:async_iter("post_selection")) do
@@ -187,6 +258,37 @@ local function tie_console(arena, console_object_id)
         -- handle interaction
         option.on_select(player_id, prev_value, function(value)
           custom_config[field_id] = value
+
+          if field_id == "mode" then
+            if value == MODES[1] then
+              -- repopulate custom config
+              local custom_posts = {}
+
+              for i = 2, #config_options do
+                local custom_option = config_options[i]
+                custom_posts[#custom_posts + 1] = create_post(custom_config, custom_option.id)
+              end
+
+              for viewer_id in pairs(config_viewers) do
+                Net.append_posts(viewer_id, custom_posts)
+              end
+            elseif prev_value == MODES[1] then
+              -- hide custom config
+              Net.synchronize(function()
+                for viewer_id in pairs(config_viewers) do
+                  for i = 2, #config_options do
+                    local custom_option = config_options[i]
+                    Net.remove_post(viewer_id, custom_option.id)
+                  end
+                end
+              end)
+            end
+
+            update_mode(value)
+          elseif custom_config.mode ~= MODES[1] then
+            -- skip sync if this option isn't being displayed
+            return
+          end
 
           -- update for all viewers
           Net.synchronize(function()

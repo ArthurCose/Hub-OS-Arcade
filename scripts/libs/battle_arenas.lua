@@ -67,9 +67,9 @@ end
 ---@field detection_range BattleArena.Range
 ---@field team_ranges BattleArena.TeamRange[]
 ---@field teams table<string, Net.ActorId[]>
+---@field pve? boolean
 ---@field package _events Net.EventEmitter
 ---@field package required_teams string[]
----@field package pve? boolean
 ---@field package min_players number
 ---@field package encounter_path string
 ---@field package fight_active boolean

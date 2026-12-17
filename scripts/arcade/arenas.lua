@@ -91,7 +91,7 @@ local function load_area(area_id)
       })
 
       if console_object_id then
-        tie_console(arena, console_object_id)
+        tie_console(arena, object.id, console_object_id)
       end
 
       local arena_events = arena:events()
@@ -142,21 +142,27 @@ local function load_area(area_id)
         })
       end)
 
-      local reward_min_turns = tonumber(object.custom_properties["Reward Min Turns"]) or 1
-      local custom_bonus = object.custom_properties["Custom Bonus"] == "true"
       local custom_reward = object.custom_properties["Custom Reward"] == "true"
 
       if not custom_reward then
         arena_events:on("battle_results", function(event)
+          -- grab the object again, to allow arena consoles to modify this property for mode selection
+          object = Net.get_object_by_id(area_id, object_id)
+
+          -- check min turns
+          local reward_min_turns = tonumber(object.custom_properties["Reward Min Turns"]) or 1
+
           if event.ran or event.turns <= reward_min_turns then
             return
           end
 
           local reward = 1
 
-          if not custom_bonus and event.won then
+          if event.won then
             reward = reward + 1
           end
+
+          reward_min_turns = reward_min_turns - 1
 
           PlayerSaveData.fetch(event.player_id).and_then(function(save_data)
             save_data.money = save_data.money + reward
