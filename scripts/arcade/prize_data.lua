@@ -1,6 +1,6 @@
-local BASE_VIRUS = 200
-local SPECIAL_VIRUS = 500
-local SPECIAL_NAVI = 700
+local BASE_VIRUS = 150
+local SPECIAL_VIRUS = 400
+local SPECIAL_NAVI = 300
 
 ---@class Arcade.PrizeData
 ---@field id string
@@ -16,39 +16,39 @@ local PRIZE_LIST = {
   {
     name = "LuckyCat",
     state = "Lucky_Cat",
-    price = 20
+    price = 15
   },
   {
     name = "TinMan",
     state = "Tin_Man",
-    price = 40
+    price = 30
   },
   {
     id = "WizardDog",
     name = "WzrdDog",
     state = "Wizard_Dog",
-    price = 50
+    price = 40
   },
   {
     name = "Rabbit",
     state = "Rabbit",
-    price = 60
+    price = 50
   },
   {
     name = "Duck",
     state = "Duck",
-    price = 80
+    price = 60
   },
   {
     name = "TeddyBear",
     state = "Teddy_Bear",
-    price = 100
+    price = 80
   },
   {
     id = "BunnyBear",
     name = "BunnBear",
     state = "Bunny_Bear",
-    price = 100
+    price = 80
   },
   {
     name = "Mettaur",
